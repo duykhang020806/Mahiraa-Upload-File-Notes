@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mahira – Nền tảng chia sẻ & rút gọn liên kết siêu tốc</title>
+  <meta name="description" content="Nền tảng chia sẻ ghi chú bảo mật, lưu trữ tệp tin an toàn và rút gọn liên kết siêu tốc." />
+  <link rel="icon" type="image/png" sizes="32x32" href="https://static.ctxt.io/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/style.css" />
+  <script>
+    (function () {
+      document.addEventListener("contextmenu", function (e) { e.preventDefault(); return false; });
+      document.addEventListener("keydown", function (e) {
+        if (e.keyCode === 123 || e.key === "F12") { e.preventDefault(); return false; }
+        if ((e.ctrlKey || e.metaKey) && (e.keyCode === 85 || e.key === "u" || e.key === "U")) { e.preventDefault(); return false; }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.keyCode === 73 || e.key === "I" || e.key === "i" || e.keyCode === 74 || e.key === "J" || e.key === "j" || e.keyCode === 67 || e.key === "C" || e.key === "c")) { e.preventDefault(); return false; }
+        if ((e.ctrlKey || e.metaKey) && (e.keyCode === 83 || e.key === "s" || e.key === "S")) { e.preventDefault(); return false; }
+      }, true);
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- Mobile drawer trigger button -->
+  <!-- Lucian UX/UI Prompt #040 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#040 -->
+  <button type="button" class="u040-mob-trigger" id="mahiraRailMobTrigger" aria-label="Mở menu dịch vụ Mahira">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5V4.5l8 6 8-6v15"/></svg>
+  </button>
+
+  <!-- Side Rail Navigation (Prompt #040) -->
+  <div class="ux u040" id="mahiraSideRail">
+    <nav class="u040-rail" aria-label="Main menu">
+      <div class="u040-top">
+        <span class="u040-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5V4.5l8 6 8-6v15"/></svg>
+        </span>
+        <span class="u040-name">Mahira</span>
+        <button class="u040-tog" type="button" aria-expanded="false" aria-label="Thu gọn hoặc mở rộng menu">
+          <svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+
+      <ul class="u040-nav">
+        <li class="u040-hl" role="presentation"></li>
+        <li>
+          <a class="u040-it" href="#code" style="--i:0" title="Tra cứu mã (4 ký tự)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Tra cứu (Mã 4 số)</span>
+          </a>
+        </li>
+        <li>
+          <a class="u040-it" href="#txt" style="--i:1" title="Ghi chú (TXT)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Ghi chú (TXT)</span>
+          </a>
+        </li>
+        <li>
+          <a class="u040-it" href="#file" style="--i:2" title="Tải tệp & ảnh (FILE)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            <span>Tải tệp (FILE)</span>
+          </a>
+        </li>
+        <li>
+          <a class="u040-it" href="#url" style="--i:3" title="Rút gọn (URL)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Rút gọn (URL)</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="u040-me">
+        <i aria-hidden="true"></i>
+        <span>Mahira Services<small>mahira.top</small></span>
+      </div>
+    </nav>
+  </div>
+  <div class="u040-backdrop" id="mahiraRailBackdrop" aria-hidden="true"></div>
+
+  <!-- SVG Filters for liquid glass effect -->
+  <div class="switcher__filter">
+    <svg width="0" height="0" style="position: absolute; pointer-events: none; overflow: hidden;" aria-hidden="true">
+      <defs>
+        <filter id="glass-blur" x="-20%" y="-20%" width="140%" height="140%" filterUnits="objectBoundingBox">
+          <feTurbulence type="fractalNoise" baseFrequency="0.003 0.007" numOctaves="1" result="turbulence" />
+          <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="35" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Header with 3-Mode Theme Switcher -->
+  <header class="top-nav">
+    <fieldset class="switcher" aria-label="Chọn giao diện">
+      <legend class="switcher__legend">Choose theme</legend>
+      <div class="liquid-glass--bend switcher__bend" aria-hidden="true"></div>
+      <div class="liquid-glass--face switcher__face" aria-hidden="true"></div>
+      <div class="liquid-glass--edge switcher__edge" aria-hidden="true"></div>
+      <label class="switcher__option" title="Light Theme">
+        <input class="switcher__input" type="radio" name="theme" value="light" c-option="1" checked />
+        <svg class="switcher__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 36 36">
+          <path fill="var(--c)" fill-rule="evenodd" d="M18 12a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" clip-rule="evenodd" />
+          <path fill="var(--c)" d="M17 6.038a1 1 0 1 1 2 0v3a1 1 0 0 1-2 0v-3ZM24.244 7.742a1 1 0 1 1 1.618 1.176L24.1 11.345a1 1 0 1 1-1.618-1.176l1.763-2.427ZM29.104 13.379a1 1 0 0 1 .618 1.902l-2.854.927a1 1 0 1 1-.618-1.902l2.854-.927ZM29.722 20.795a1 1 0 0 1-.619 1.902l-2.853-.927a1 1 0 1 1 .618-1.902l2.854.927ZM25.862 27.159a1 1 0 0 1-1.618 1.175l-1.763-2.427a1 1 0 1 1 1.618-1.175l1.763 2.427ZM19 30.038a1 1 0 0 1-2 0v-3a1 1 0 1 1 2 0v3ZM11.755 28.334a1 1 0 0 1-1.618-1.175l1.764-2.427a1 1 0 1 1 1.618 1.175l-1.764 2.427ZM6.896 22.697a1 1 0 1 1-.618-1.902l2.853-.927a1 1 0 1 1 .618 1.902l-2.853.927ZM6.278 15.28a1 1 0 1 1 .618-1.901l2.853.927a1 1 0 1 1-.618 1.902l-2.853-.927ZM10.137 8.918a1 1 0 0 1 1.618-1.176l1.764 2.427a1 1 0 0 1-1.618 1.176l-1.764-2.427Z" />
+        </svg>
+      </label>
+      <label class="switcher__option" title="Dark Theme">
+        <input class="switcher__input" type="radio" name="theme" value="dark" c-option="2" />
+        <svg class="switcher__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 36 36">
+          <path fill="var(--c)" d="M12.5 8.473a10.968 10.968 0 0 1 8.785-.97 7.435 7.435 0 0 0-3.737 4.672l-.09.373A7.454 7.454 0 0 0 28.732 20.4a10.97 10.97 0 0 1-5.232 7.125l-.497.27c-5.014 2.566-11.175.916-14.234-3.813l-.295-.483C5.53 18.403 7.13 11.93 12.017 8.77l.483-.297Zm4.234.616a8.946 8.946 0 0 0-2.805.883l-.429.234A9 9 0 0 0 10.206 22.5l.241.395A9 9 0 0 0 22.5 25.794l.416-.255a8.94 8.94 0 0 0 2.167-1.99 9.433 9.433 0 0 1-2.782-.313c-5.043-1.352-8.036-6.535-6.686-11.578l.147-.491c.242-.745.573-1.44.972-2.078Z" />
+        </svg>
+      </label>
+      <label class="switcher__option" title="Dim Theme">
+        <input class="switcher__input" type="radio" name="theme" value="dim" c-option="3" />
+        <svg class="switcher__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 36 36">
+          <path fill="var(--c)" d="M5 21a1 1 0 0 1 1-1h24a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1ZM12 25a1 1 0 0 1 1-1h10a1 1 0 1 1 0 2H13a1 1 0 0 1-1-1ZM15 29a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1ZM18 13a6 6 0 0 1 5.915 7h-2.041A4.005 4.005 0 0 0 18 15a4 4 0 0 0-3.874 5h-2.041A6 6 0 0 1 18 13ZM17 7.038a1 1 0 1 1 2 0v3a1 1 0 0 1-2 0v-3ZM24.244 8.742a1 1 0 1 1 1.618 1.176L24.1 12.345a1 1 0 1 1-1.618-1.176l1.763-2.427ZM29.104 14.379a1 1 0 0 1 .618 1.902l-2.854.927a1 1 0 1 1-.618-1.902l2.854-.927ZM6.278 16.28a1 1 0 1 1 .618-1.901l2.853.927a1 1 0 1 1-.618 1.902l-2.853-.927ZM10.137 9.918a1 1 0 0 1 1.618-1.176l1.764 2.427a1 1 0 0 1-1.618 1.176l-1.764-2.427Z" />
+        </svg>
+      </label>
+    </fieldset>
+  </header>
+
+  <main class="hero">
+    <!-- ========================================== -->
+    <!-- TAB 1: CODE JUMP & VERIFICATION (DEFAULT)  -->
+    <!-- ========================================== -->
+    <div id="viewCode" class="tab-view active">
+      <div class="stack">
+        <div class="intro">
+          <div class="intro-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <i class="fa-solid fa-compass" aria-hidden="true"></i>
+            <span>Mahira Ecosystem</span>
+          </div>
+          <h1 class="intro-title">Truy cập nhanh nội dung</h1>
+          <p class="intro-subtitle">Nhập mã định danh 4 ký tự để mở ngay ghi chú, tệp tin hoặc liên kết rút gọn</p>
+        </div>
+
+        <div class="input-box liquid-glass-card code-view-box">
+          <!-- Lucian UX/UI Prompt #026 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#026 -->
+          <div class="ux u026" id="codeVerifBox">
+            <span class="u026-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            <h2 class="u026-t">4 ký tự của bạn là?</h2>
+            <div class="u026-row">
+              <span class="u026-c" style="--i:0"></span>
+              <span class="u026-c" style="--i:1"></span>
+              <span class="u026-c" style="--i:2"></span>
+              <span class="u026-c" style="--i:3"></span>
+              <input class="u026-real" id="codeRealInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="4" aria-label="Mã liên kết 4 ký tự">
+            </div>
+            <p class="u026-msg">Nhập đủ 4 ký tự để tự động chuyển hướng</p>
+            <span class="u026-live" aria-live="polite"></span>
+          </div>
+
+          <!-- Fast Shortcut Chips -->
+          <div class="code-quick-tools">
+            <a href="#txt" class="code-tool-chip"><i class="fa-solid fa-file-lines"></i> Tạo ghi chú (TXT)</a>
+            <a href="#file" class="code-tool-chip"><i class="fa-solid fa-cloud-arrow-up"></i> Tải tệp lên (FILE)</a>
+            <a href="#url" class="code-tool-chip"><i class="fa-solid fa-link"></i> Rút gọn Link (URL)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: TXT NOTE CREATOR (#txt)             -->
+    <!-- ========================================== -->
+    <div id="viewTxt" class="tab-view">
+      <div class="stack txt-stack">
+        <div class="intro">
+          <div class="intro-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <i class="fa-solid fa-feather" aria-hidden="true"></i>
+            <span>Context Notes</span>
+          </div>
+          <h1 class="intro-title">Chia sẻ ghi chú & mã nguồn</h1>
+          <p class="intro-subtitle">Dán văn bản hoặc code để chia sẻ an toàn và tự hủy theo thời gian</p>
+        </div>
+
+        <div class="input-box liquid-glass-card">
+          <div class="input-card-header">
+            <div class="input-stats">
+              <span class="stat-badge" id="charCount"><i class="fa-solid fa-align-left" aria-hidden="true"></i> 0 ký tự</span>
+              <span class="stat-badge" id="wordCount"><i class="fa-solid fa-paragraph" aria-hidden="true"></i> 0 từ</span>
+            </div>
+            <div class="input-quick-actions">
+              <button type="button" class="quick-action-btn" id="pasteBtn" title="Dán nội dung từ Clipboard">
+                <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
+                <span class="btn-text">Dán</span>
+              </button>
+              <button type="button" class="quick-action-btn danger" id="clearBtn" title="Xóa toàn bộ văn bản" style="display: none;">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <span class="btn-text">Xóa</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea id="textarea" placeholder="Nhập hoặc dán nội dung văn bản / mã nguồn tại đây..." spellcheck="false" autofocus></textarea>
+
+          <div class="actions">
+            <select id="ttlSelect" aria-label="Thời gian tự hủy" style="display: none;">
+              <option value="86400" selected>1 ngày</option>
+              <option value="604800">7 ngày</option>
+              <option value="1296000">15 ngày</option>
+              <option value="2592000">30 ngày</option>
+              <option value="0">Vĩnh viễn</option>
+            </select>
+
+            <div class="custom-dropdown" id="txtTtlDropdown">
+              <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+                <span class="label">1 ngày</span>
+                <span class="arrow" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+              </button>
+              <div class="dropdown-menu" role="listbox">
+                <div class="dropdown-option selected" role="radio" aria-checked="true" tabindex="0" data-value="86400">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">1 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="604800">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">7 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="1296000">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">15 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="2592000">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">30 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="0">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">Vĩnh viễn</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
+            <div class="ux u001" id="submitBtnWrapper" data-state="idle">
+              <div class="u001-mag">
+                <button class="u001-btn" type="button" id="submitBtn" aria-label="Tạo ghi chú">
+                  <span class="u001-txt">
+                    <span>Tạo ghi chú</span>
+                    <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                  </span>
+                  <span class="u001-spin" aria-hidden="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/></svg></span>
+                  <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b><span>Đã tạo</span></span>
+                </button>
+              </div>
+              <span class="u001-live" aria-live="polite"></span>
+            </div>
+            <script>
+              (function () {
+                var root = document.getElementById("submitBtnWrapper");
+                if (!root) return;
+                var btn = root.querySelector(".u001-btn");
+                var live = root.querySelector(".u001-live");
+                var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                var timers = [];
+                function later(fn, ms) { timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms)); }
+                function clear() { timers.forEach(clearTimeout); timers = []; }
+
+                window.setLiquidState_submitBtn = function (st, msg) {
+                  clear();
+                  root.dataset.state = st;
+                  if (st === "load") {
+                    btn.setAttribute("aria-busy", "true");
+                    if (live) live.textContent = msg || "Đang xử lý...";
+                  } else if (st === "ok") {
+                    btn.removeAttribute("aria-busy");
+                    if (live) live.textContent = msg || "Đã tạo";
+                    later(function () { root.dataset.state = "idle"; if (live) live.textContent = ""; }, rm ? 800 : 2800);
+                  } else {
+                    btn.removeAttribute("aria-busy");
+                    root.dataset.state = "idle";
+                    if (live) live.textContent = "";
+                  }
+                };
+              })();
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: FILE UPLOAD (#file)                 -->
+    <!-- ========================================== -->
+    <div id="viewFile" class="tab-view">
+      <div class="stack">
+        <div class="intro">
+          <div class="intro-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+            <span>Mahira File Host</span>
+          </div>
+          <h1 class="intro-title">Tải và chia sẻ tệp tin & hình ảnh siêu tốc</h1>
+          <p class="intro-subtitle">Hỗ trợ hình ảnh (PNG, JPG, WEBP, GIF, SVG) và mọi định dạng tệp (ZIP, PDF, DOCX, MP4...). Giới hạn tối đa 95MB.</p>
+        </div>
+
+        <!-- Khung Liquid Glass Card cho File Uploader -->
+        <div class="input-box liquid-glass-card">
+          <!-- Lucian UX/UI Prompt #032 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#032 -->
+          <div class="ux u032" id="u032FileUploader">
+            <button class="u032-zone" type="button" id="dropzone" aria-label="Kéo thả tệp hoặc ảnh vào đây hoặc nhấp để chọn">
+              <svg class="u032-dash" aria-hidden="true"><rect width="100%" height="100%" rx="24"/></svg>
+              <span class="u032-orb" aria-hidden="true">
+                <svg viewBox="0 0 28 28"><path d="M8.5 20.5H7a5 5 0 0 1-.6-10 7 7 0 0 1 13.4-1.6A5.5 5.5 0 0 1 21 20.5h-1.5M14 13v10M10.5 16.5L14 13l3.5 3.5"/></svg>
+              </span>
+              <b>Kéo thả tệp hoặc ảnh vào đây hoặc <em>chọn tệp</em></b>
+              <small>Hỗ trợ hình ảnh (PNG, JPG, WEBP, GIF, SVG) & tệp tin (ZIP, PDF, DOCX, MP4...) · tối đa 95 MB</small>
+            </button>
+            <input class="u032-file" id="fileInput" type="file" tabindex="-1" aria-hidden="true">
+            <ul class="u032-list" id="u032List" aria-live="polite"></ul>
+          </div>
+
+          <!-- Thanh điều khiển: Hạn lưu trữ & Nút Tải lên -->
+          <div class="actions" style="margin-top: 18px;">
+            <!-- Custom Liquid Glass Dropdown for Expire After -->
+            <div class="custom-dropdown" id="expireDropdown">
+              <select id="fileTtlSelect" aria-hidden="true" tabindex="-1" style="display: none;">
+                <option value="86400" selected>1 ngày</option>
+                <option value="604800">7 ngày</option>
+                <option value="1296000">15 ngày</option>
+                <option value="2592000">30 ngày</option>
+                <option value="0">Vĩnh viễn</option>
+              </select>
+
+              <button type="button" class="dropdown-trigger" id="expireTrigger" aria-haspopup="true"
+                aria-controls="expireMenu" aria-expanded="false">
+                <i class="fa-regular fa-clock expire-icon" aria-hidden="true"></i>
+                <span class="expire-label">Expire after</span>
+                <span class="expire-current" id="expireCurrent">1 ngày</span>
+                <i class="fa-solid fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+              </button>
+
+              <!-- Liquid Glass Floating Menu -->
+              <div class="dropdown-menu" id="expireMenu" role="radiogroup" aria-label="Thời gian hết hạn">
+                <div class="dropdown-option selected" role="radio" aria-checked="true" tabindex="0" data-value="86400">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">1 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="604800">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">7 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="1296000">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">15 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="2592000">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">30 ngày</span>
+                </div>
+                <div class="dropdown-option" role="radio" aria-checked="false" tabindex="-1" data-value="0">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="label">Vĩnh viễn</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
+            <div class="ux u001" id="uploadBtnWrapper" data-state="idle">
+              <div class="u001-mag">
+                <button class="u001-btn" type="button" id="uploadBtn" aria-label="Tải tệp lên">
+                  <span class="u001-txt">
+                    <span>Tải tệp lên</span>
+                    <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                  </span>
+                  <span class="u001-spin" aria-hidden="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/></svg></span>
+                  <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b><span>Đã tải lên</span></span>
+                </button>
+              </div>
+              <span class="u001-live" aria-live="polite"></span>
+            </div>
+            <script>
+              (function () {
+                var root = document.getElementById("uploadBtnWrapper");
+                if (!root) return;
+                var btn = root.querySelector(".u001-btn");
+                var live = root.querySelector(".u001-live");
+                var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                var timers = [];
+                function later(fn, ms) { timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms)); }
+                function clear() { timers.forEach(clearTimeout); timers = []; }
+
+                window.setLiquidState_uploadBtn = function (st, msg) {
+                  clear();
+                  root.dataset.state = st;
+                  if (st === "load") {
+                    btn.setAttribute("aria-busy", "true");
+                    if (live) live.textContent = msg || "Đang xử lý...";
+                  } else if (st === "ok") {
+                    btn.removeAttribute("aria-busy");
+                    if (live) live.textContent = msg || "Đã tải lên";
+                    later(function () { root.dataset.state = "idle"; if (live) live.textContent = ""; }, rm ? 800 : 2800);
+                  } else {
+                    btn.removeAttribute("aria-busy");
+                    root.dataset.state = "idle";
+                    if (live) live.textContent = "";
+                  }
+                };
+              })();
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: URL SHORTENER (#url)                -->
+    <!-- ========================================== -->
+    <div id="viewUrl" class="tab-view">
+      <div class="stack">
+        <div class="intro">
+          <div class="intro-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <i class="fa-solid fa-link" aria-hidden="true"></i>
+            <span>Mahira URL Shortener</span>
+          </div>
+          <h1 class="intro-title">Rút gọn liên kết siêu tốc</h1>
+          <p class="intro-subtitle">Dán liên kết dài vào ô dưới để tạo link ngắn dạng mahira.top/k289 trong một chạm.</p>
+        </div>
+
+        <!-- Khung Liquid Glass Card cho URL Shortener -->
+        <div class="input-box liquid-glass-card">
+          <div class="url-input-container">
+            <div class="url-input-wrap">
+              <div class="url-input-icon-pill" aria-hidden="true">
+                <i class="fa-solid fa-link"></i>
+              </div>
+              <input type="url" id="urlInput" class="url-input" placeholder="Dán liên kết dài vào đây (https://...)"
+                autocomplete="off" spellcheck="false" />
+              <button type="button" id="pasteUrlBtn" class="input-inline-btn" title="Dán từ Clipboard">
+                <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
+                <span>Dán</span>
+              </button>
+            </div>
+
+            <div class="actions" style="justify-content: flex-end; gap: 12px; flex-wrap: wrap;">
+              <button type="button" id="createQrBtn" class="btn-secondary-glass" title="Tạo mã QR cho liên kết">
+                <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                <span>Tạo mã QR</span>
+              </button>
+              <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
+              <div class="ux u001" id="shortenBtnWrapper" data-state="idle">
+                <div class="u001-mag">
+                  <button class="u001-btn" type="button" id="shortenBtn" aria-label="Rút gọn Link">
+                    <span class="u001-txt">
+                      <span>Rút gọn Link</span>
+                      <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                    </span>
+                    <span class="u001-spin" aria-hidden="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/></svg></span>
+                    <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b><span>Đã rút gọn</span></span>
+                  </button>
+                </div>
+                <span class="u001-live" aria-live="polite"></span>
+              </div>
+              <script>
+                (function () {
+                  var root = document.getElementById("shortenBtnWrapper");
+                  if (!root) return;
+                  var btn = root.querySelector(".u001-btn");
+                  var live = root.querySelector(".u001-live");
+                  var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  var timers = [];
+                  function later(fn, ms) { timers.push(setTimeout(function () { if (root.isConnected) fn(); }, ms)); }
+                  function clear() { timers.forEach(clearTimeout); timers = []; }
+
+                  window.setLiquidState_shortenBtn = function (st, msg) {
+                    clear();
+                    root.dataset.state = st;
+                    if (st === "load") {
+                      btn.setAttribute("aria-busy", "true");
+                      if (live) live.textContent = msg || "Đang xử lý...";
+                    } else if (st === "ok") {
+                      btn.removeAttribute("aria-busy");
+                      if (live) live.textContent = msg || "Đã rút gọn";
+                      later(function () { root.dataset.state = "idle"; if (live) live.textContent = ""; }, rm ? 800 : 2800);
+                    } else {
+                      btn.removeAttribute("aria-busy");
+                      root.dataset.state = "idle";
+                      if (live) live.textContent = "";
+                    }
+                  };
+                })();
+              </script>
+            </div>
+          </div>
+
+          <!-- Hộp kết quả hiển thị sau khi tạo -->
+          <div id="urlResultBox" class="url-result-box">
+            <!-- Nút X đóng toàn bộ bảng kết quả -->
+            <button type="button" id="closeResultBoxBtn" class="btn-close-result" title="Đóng bảng kết quả" aria-label="Đóng bảng kết quả">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- 1. Thẻ hiển thị liên kết rút gọn -->
+            <div class="url-result-card" id="shortLinkSection">
+              <div class="url-result-badge">
+                <i class="fa-solid fa-circle-check"></i> Rút gọn thành công
+              </div>
+
+              <div class="url-result-row">
+                <a href="#" target="_blank" class="short-link-display" id="shortLinkDisplay"></a>
+                <div class="url-result-buttons">
+                  <button type="button" class="btn-copy-url" id="copyUrlBtn">
+                    <i class="fa-solid fa-copy"></i>
+                    <span class="btn-text">Sao chép</span>
+                  </button>
+                  <a href="#" target="_blank" class="btn-open-url" id="openUrlBtn">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span class="btn-text">Mở</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Thẻ hiển thị mã QR trực quan -->
+            <div class="qr-container-box" id="qrSection">
+              <div class="qr-tabs" id="qrTabs">
+                <button type="button" class="qr-tab-btn active" id="tabQrShort">
+                  <i class="fa-solid fa-link"></i> QR Link ngắn
+                </button>
+                <button type="button" class="qr-tab-btn" id="tabQrOriginal">
+                  <i class="fa-solid fa-globe"></i> QR Link gốc
+                </button>
+              </div>
+
+              <div class="qr-canvas-wrap">
+                <div id="qrCodeContainer"></div>
+              </div>
+
+              <p class="qr-sub-text" id="qrTargetText"></p>
+
+              <button type="button" class="btn-download-qr" id="downloadQrBtn">
+                <i class="fa-solid fa-download"></i> Tải ảnh QR Code (.png)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/qrcode.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

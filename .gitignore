@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env
+.env.*
+!.env.example
+*.log
+.agents/
+scratch/
+backup_*/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+worker-dump.multipart
+index.deployed.js
