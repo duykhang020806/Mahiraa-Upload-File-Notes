@@ -1,18 +1,20 @@
 {
-  "name": "mahira-upload",
-  "version": "1.0.0",
-  "description": "File sharing, notes, URL shortener and Telegram backups on Cloudflare Workers and R2",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "build:menu": "node menu/build.mjs && tailwindcss -i menu/menu.css -o public/glass-rail.css --minify",
+    "predeploy": "npm run build:menu"
   },
   "devDependencies": {
-    "wrangler": "^4.172.1"
+    "@tailwindcss/cli": "^4.3.5",
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "wrangler": "latest"
   },
   "private": true
 }

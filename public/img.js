@@ -72,11 +72,13 @@ trackPrevious(switcher);
 applyTheme(savedTheme, true);
 
 // ===== TOAST NOTIFICATION =====
+let toastTimer;
 function showToast(message, ok = false) {
   if (!toast) return;
   toast.textContent = message;
   toast.className = "toast show" + (ok ? " success" : " error");
-  setTimeout(() => toast.classList.remove("show"), 3500);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
 }
 
 function formatBytes(bytes) {

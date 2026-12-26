@@ -2,6 +2,14 @@
 <html lang="vi" data-theme="light">
 
 <head>
+  <script>
+    // Resolve the palette before the first stylesheet can paint.
+    try {
+      const theme = localStorage.getItem('context-theme');
+      if (['light', 'dark', 'dim'].includes(theme)) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="preload" href="/glass-rail.js" as="script">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mahira – Nền tảng chia sẻ & rút gọn liên kết siêu tốc</title>
@@ -9,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://static.ctxt.io/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=block" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/style.css" />
   <script>
@@ -23,9 +31,12 @@
       }, true);
     })();
   </script>
+  <link rel="stylesheet" href="/glass-rail.css">
+  <script defer src="/glass-rail.js"></script>
 </head>
 
 <body>
+  <script>document.body.dataset.theme = document.documentElement.dataset.theme || 'light';</script>
   <!-- Mobile drawer trigger button -->
   <!-- Lucian UX/UI Prompt #040 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#040 -->
   <button type="button" class="u040-mob-trigger" id="mahiraRailMobTrigger" aria-label="Mở menu dịch vụ Mahira">
@@ -39,7 +50,7 @@
         <span class="u040-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M4 19.5V4.5l8 6 8-6v15"/></svg>
         </span>
-        <span class="u040-name">Mahira</span>
+        <button type="button" class="u040-name lang-toggle" id="langToggleBtn" title="Chuyển ngôn ngữ (Vietnamese / English)" aria-label="Chuyển ngôn ngữ">Vietnamese</button>
         <button class="u040-tog" type="button" aria-expanded="false" aria-label="Thu gọn hoặc mở rộng menu">
           <svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
         </button>
@@ -48,35 +59,48 @@
       <ul class="u040-nav">
         <li class="u040-hl" role="presentation"></li>
         <li>
-          <a class="u040-it" href="#code" style="--i:0" title="Tra cứu mã (4 ký tự)">
+          <a class="u040-it" href="/" data-tab="code" style="--i:0" title="Tra cứu mã (4 ký tự)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span>Tra cứu (Mã 4 số)</span>
           </a>
         </li>
         <li>
-          <a class="u040-it" href="#txt" style="--i:1" title="Ghi chú (TXT)">
+          <a class="u040-it" href="/txt" data-tab="txt" style="--i:1" title="Ghi chú (TXT)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             <span>Ghi chú (TXT)</span>
           </a>
         </li>
         <li>
-          <a class="u040-it" href="#file" style="--i:2" title="Tải tệp & ảnh (FILE)">
+          <a class="u040-it" href="/file" data-tab="file" style="--i:2" title="Tải tệp & ảnh (FILE)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
             <span>Tải tệp (FILE)</span>
           </a>
         </li>
         <li>
-          <a class="u040-it" href="#url" style="--i:3" title="Rút gọn (URL)">
+          <a class="u040-it" href="/url" data-tab="url" style="--i:3" title="Rút gọn (URL)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <span>Rút gọn (URL)</span>
           </a>
         </li>
       </ul>
+      <script>
+        // Match the first paint to the saved rail size and URL before deferred scripts run.
+        (() => {
+          const rail = document.getElementById('mahiraSideRail');
+          let wide = true;
+          try { wide = localStorage.getItem('mahira_rail_wide') !== '0'; } catch {}
+          rail.classList.toggle('is-wide', innerWidth > 768 && wide);
+          const links = Array.from(rail.querySelectorAll('.u040-it'));
+          const p = location.pathname.toLowerCase().replace(/\/+$/, '');
+          const h = location.hash.replace('#', '').toLowerCase();
+          const tab = (p === '/txt' || p === '/file' || p === '/url') ? p.slice(1)
+            : (h === 'txt' || h === 'file' || h === 'url' ? h : 'code');
+          const current = links.find(link => link.dataset.tab === tab) || links[0];
+          current.setAttribute('aria-current', 'page');
+          document.body.dataset.initialTab = current.dataset.tab || 'code';
+        })();
+      </script>
 
-      <div class="u040-me">
-        <i aria-hidden="true"></i>
-        <span>Mahira Services<small>mahira.top</small></span>
-      </div>
     </nav>
   </div>
   <div class="u040-backdrop" id="mahiraRailBackdrop" aria-hidden="true"></div>
@@ -93,7 +117,7 @@
     </svg>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-atomic="true"></div>
 
   <!-- Header with 3-Mode Theme Switcher -->
   <header class="top-nav">
@@ -122,6 +146,12 @@
         </svg>
       </label>
     </fieldset>
+    <script>
+      (() => {
+        const radio = document.querySelector('.switcher input[value="' + document.body.dataset.theme + '"]');
+        if (radio) radio.checked = true;
+      })();
+    </script>
   </header>
 
   <main class="hero">
@@ -131,13 +161,7 @@
     <div id="viewCode" class="tab-view active">
       <div class="stack">
         <div class="intro">
-          <div class="intro-badge">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <i class="fa-solid fa-compass" aria-hidden="true"></i>
-            <span>Mahira Ecosystem</span>
-          </div>
           <h1 class="intro-title">Truy cập nhanh nội dung</h1>
-          <p class="intro-subtitle">Nhập mã định danh 4 ký tự để mở ngay ghi chú, tệp tin hoặc liên kết rút gọn</p>
         </div>
 
         <div class="input-box liquid-glass-card code-view-box">
@@ -154,15 +178,15 @@
               <span class="u026-c" style="--i:3"></span>
               <input class="u026-real" id="codeRealInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="4" aria-label="Mã liên kết 4 ký tự">
             </div>
-            <p class="u026-msg">Nhập đủ 4 ký tự để tự động chuyển hướng</p>
+            <p class="u026-msg"></p>
             <span class="u026-live" aria-live="polite"></span>
           </div>
 
           <!-- Fast Shortcut Chips -->
           <div class="code-quick-tools">
-            <a href="#txt" class="code-tool-chip"><i class="fa-solid fa-file-lines"></i> Tạo ghi chú (TXT)</a>
-            <a href="#file" class="code-tool-chip"><i class="fa-solid fa-cloud-arrow-up"></i> Tải tệp lên (FILE)</a>
-            <a href="#url" class="code-tool-chip"><i class="fa-solid fa-link"></i> Rút gọn Link (URL)</a>
+            <a href="/txt" data-tab="txt" class="code-tool-chip glass-control"><i class="fa-solid fa-file-lines"></i> Tạo ghi chú (TXT)</a>
+            <a href="/file" data-tab="file" class="code-tool-chip glass-control"><i class="fa-solid fa-cloud-arrow-up"></i> Tải tệp lên (FILE)</a>
+            <a href="/url" data-tab="url" class="code-tool-chip glass-control"><i class="fa-solid fa-link"></i> Rút gọn Link (URL)</a>
           </div>
         </div>
       </div>
@@ -174,13 +198,7 @@
     <div id="viewTxt" class="tab-view">
       <div class="stack txt-stack">
         <div class="intro">
-          <div class="intro-badge">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <i class="fa-solid fa-feather" aria-hidden="true"></i>
-            <span>Context Notes</span>
-          </div>
           <h1 class="intro-title">Chia sẻ ghi chú & mã nguồn</h1>
-          <p class="intro-subtitle">Dán văn bản hoặc code để chia sẻ an toàn và tự hủy theo thời gian</p>
         </div>
 
         <div class="input-box liquid-glass-card">
@@ -190,18 +208,18 @@
               <span class="stat-badge" id="wordCount"><i class="fa-solid fa-paragraph" aria-hidden="true"></i> 0 từ</span>
             </div>
             <div class="input-quick-actions">
-              <button type="button" class="quick-action-btn" id="pasteBtn" title="Dán nội dung từ Clipboard">
+              <button type="button" class="quick-action-btn glass-control" id="pasteBtn" title="Dán nội dung từ Clipboard">
                 <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
                 <span class="btn-text">Dán</span>
               </button>
-              <button type="button" class="quick-action-btn danger" id="clearBtn" title="Xóa toàn bộ văn bản" style="display: none;">
+              <button type="button" class="quick-action-btn danger glass-control" id="clearBtn" title="Xóa toàn bộ văn bản" style="display: none;">
                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                 <span class="btn-text">Xóa</span>
               </button>
             </div>
           </div>
 
-          <textarea id="textarea" placeholder="Nhập hoặc dán nội dung văn bản / mã nguồn tại đây..." spellcheck="false" autofocus></textarea>
+          <textarea id="textarea" placeholder="Nhập hoặc dán nội dung văn bản / mã nguồn tại đây..." spellcheck="false"></textarea>
 
           <div class="actions">
             <select id="ttlSelect" aria-label="Thời gian tự hủy" style="display: none;">
@@ -213,10 +231,10 @@
             </select>
 
             <div class="custom-dropdown" id="txtTtlDropdown">
-              <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+              <button type="button" class="dropdown-trigger glass-control" aria-haspopup="listbox" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
                 <span class="label">1 ngày</span>
-                <span class="arrow" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+                <svg class="expiry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
               </button>
               <div class="dropdown-menu" role="listbox">
                 <div class="dropdown-option selected" role="radio" aria-checked="true" tabindex="0" data-value="86400">
@@ -245,7 +263,7 @@
             <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
             <div class="ux u001" id="submitBtnWrapper" data-state="idle">
               <div class="u001-mag">
-                <button class="u001-btn" type="button" id="submitBtn" aria-label="Tạo ghi chú">
+                <button class="u001-btn glass-control" type="button" id="submitBtn" aria-label="Tạo ghi chú">
                   <span class="u001-txt">
                     <span>Tạo ghi chú</span>
                     <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
@@ -296,13 +314,7 @@
     <div id="viewFile" class="tab-view">
       <div class="stack">
         <div class="intro">
-          <div class="intro-badge">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-            <span>Mahira File Host</span>
-          </div>
           <h1 class="intro-title">Tải và chia sẻ tệp tin & hình ảnh siêu tốc</h1>
-          <p class="intro-subtitle">Hỗ trợ hình ảnh (PNG, JPG, WEBP, GIF, SVG) và mọi định dạng tệp (ZIP, PDF, DOCX, MP4...). Giới hạn tối đa 95MB.</p>
         </div>
 
         <!-- Khung Liquid Glass Card cho File Uploader -->
@@ -333,12 +345,12 @@
                 <option value="0">Vĩnh viễn</option>
               </select>
 
-              <button type="button" class="dropdown-trigger" id="expireTrigger" aria-haspopup="true"
+              <button type="button" class="dropdown-trigger glass-control" id="expireTrigger" aria-haspopup="true"
                 aria-controls="expireMenu" aria-expanded="false">
-                <i class="fa-regular fa-clock expire-icon" aria-hidden="true"></i>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
                 <span class="expire-label">Expire after</span>
                 <span class="expire-current" id="expireCurrent">1 ngày</span>
-                <i class="fa-solid fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+                <svg class="expiry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
               </button>
 
               <!-- Liquid Glass Floating Menu -->
@@ -369,7 +381,7 @@
             <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
             <div class="ux u001" id="uploadBtnWrapper" data-state="idle">
               <div class="u001-mag">
-                <button class="u001-btn" type="button" id="uploadBtn" aria-label="Tải tệp lên">
+                <button class="u001-btn glass-control" type="button" id="uploadBtn" aria-label="Tải tệp lên">
                   <span class="u001-txt">
                     <span>Tải tệp lên</span>
                     <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
@@ -420,13 +432,7 @@
     <div id="viewUrl" class="tab-view">
       <div class="stack">
         <div class="intro">
-          <div class="intro-badge">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <i class="fa-solid fa-link" aria-hidden="true"></i>
-            <span>Mahira URL Shortener</span>
-          </div>
           <h1 class="intro-title">Rút gọn liên kết siêu tốc</h1>
-          <p class="intro-subtitle">Dán liên kết dài vào ô dưới để tạo link ngắn dạng mahira.top/k289 trong một chạm.</p>
         </div>
 
         <!-- Khung Liquid Glass Card cho URL Shortener -->
@@ -438,21 +444,21 @@
               </div>
               <input type="url" id="urlInput" class="url-input" placeholder="Dán liên kết dài vào đây (https://...)"
                 autocomplete="off" spellcheck="false" />
-              <button type="button" id="pasteUrlBtn" class="input-inline-btn" title="Dán từ Clipboard">
+              <button type="button" id="pasteUrlBtn" class="input-inline-btn glass-control" title="Dán từ Clipboard">
                 <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
                 <span>Dán</span>
               </button>
             </div>
 
             <div class="actions" style="justify-content: flex-end; gap: 12px; flex-wrap: wrap;">
-              <button type="button" id="createQrBtn" class="btn-secondary-glass" title="Tạo mã QR cho liên kết">
+              <button type="button" id="createQrBtn" class="btn-secondary-glass glass-control" title="Tạo mã QR cho liên kết">
                 <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
                 <span>Tạo mã QR</span>
               </button>
               <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
               <div class="ux u001" id="shortenBtnWrapper" data-state="idle">
                 <div class="u001-mag">
-                  <button class="u001-btn" type="button" id="shortenBtn" aria-label="Rút gọn Link">
+                  <button class="u001-btn glass-control" type="button" id="shortenBtn" aria-label="Rút gọn Link">
                     <span class="u001-txt">
                       <span>Rút gọn Link</span>
                       <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
@@ -507,7 +513,7 @@
               <div class="url-result-badge">
                 <i class="fa-solid fa-circle-check"></i> Rút gọn thành công
               </div>
-
+              
               <div class="url-result-row">
                 <a href="#" target="_blank" class="short-link-display" id="shortLinkDisplay"></a>
                 <div class="url-result-buttons">
@@ -550,7 +556,7 @@
     </div>
   </main>
 
-  <script src="/qrcode.min.js"></script>
+  <script defer src="/qrcode.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

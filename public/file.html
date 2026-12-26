@@ -2,6 +2,14 @@
 <html lang="vi">
 
 <head>
+  <script>
+    // Resolve the palette before the first stylesheet can paint.
+    try {
+      const theme = localStorage.getItem('context-theme');
+      if (['light', 'dark', 'dim'].includes(theme)) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="preload" href="/glass-rail.js" as="script">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Mahira File – Chia sẻ tệp tin siêu tốc</title>
@@ -39,9 +47,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/glass-rail.css">
+  <script defer src="/glass-rail.js"></script>
 </head>
 
 <body>
+  <script>document.body.dataset.theme = document.documentElement.dataset.theme || 'light';</script>
   <!-- Ambient Atmospheric Glow (UI UX Pro Max Aurora & Liquid Glass) -->
   <div class="ambient-glow ambient-glow--1" aria-hidden="true"></div>
   <div class="ambient-glow ambient-glow--2" aria-hidden="true"></div>
@@ -58,7 +69,7 @@
     </svg>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-atomic="true"></div>
 
   <!-- Top Bar / 3-Mode Liquid Glass Switcher -->
   <header class="top-nav">
@@ -105,10 +116,6 @@
             </a>
           </li>
         </ul>
-        <div class="u040-me">
-          <i aria-hidden="true"></i>
-          <span>Mahira Services<small>mahira.top</small></span>
-        </div>
       </nav>
     </div>
     <div class="u040-backdrop" id="mahiraRailBackdrop" aria-hidden="true"></div>
@@ -121,7 +128,7 @@
         var hl = root.querySelector('.u040-hl');
         var mobTrigger = document.getElementById('mahiraRailMobTrigger');
         var backdrop = document.getElementById('mahiraRailBackdrop');
-
+        
         function place(it) {
           if (!it || !hl) return;
           hl.style.setProperty('--y', it.parentNode.offsetTop + 'px');
@@ -139,7 +146,7 @@
         }
 
         try {
-          if (window.innerWidth > 768 && localStorage.getItem('mahira_rail_wide') === '1') {
+          if (window.innerWidth > 768 && localStorage.getItem('mahira_rail_wide') !== '0') {
             setWide(true);
           }
         } catch(e) {}
@@ -228,18 +235,18 @@
         </svg>
       </label>
     </fieldset>
+    <script>
+      (() => {
+        const radio = document.querySelector('.switcher input[value="' + document.body.dataset.theme + '"]');
+        if (radio) radio.checked = true;
+      })();
+    </script>
   </header>
 
   <main class="hero">
     <div class="stack">
       <div class="intro">
-        <div class="intro-badge">
-          <span class="badge-dot" aria-hidden="true"></span>
-          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-          <span>Mahira File Host</span>
-        </div>
         <h1 class="intro-title">Tải và chia sẻ tệp tin & hình ảnh siêu tốc</h1>
-        <p class="intro-subtitle">Hỗ trợ hình ảnh (PNG, JPG, WEBP, GIF, SVG) và mọi định dạng tệp (ZIP, PDF, DOCX, MP4...). Giới hạn tối đa 95MB.</p>
       </div>
 
       <!-- Khung Liquid Glass Card cho File Uploader -->
@@ -270,12 +277,12 @@
               <option value="1296000">15 days</option>
             </select>
 
-            <button type="button" class="dropdown-trigger" id="expireTrigger" aria-haspopup="true"
+            <button type="button" class="dropdown-trigger glass-control" id="expireTrigger" aria-haspopup="true"
               aria-controls="expireMenu" aria-expanded="false">
-              <i class="fa-regular fa-clock expire-icon" aria-hidden="true"></i>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
               <span class="expire-label">Expire after</span>
               <span class="expire-current" id="expireCurrent">1 days</span>
-              <i class="fa-solid fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+              <svg class="expiry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
             </button>
 
             <!-- Liquid Glass Floating Menu -->
@@ -306,7 +313,7 @@
           <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
           <div class="ux u001" id="uploadBtnWrapper" data-state="idle">
             <div class="u001-mag">
-              <button class="u001-btn" type="button" id="uploadBtn" aria-label="Tải tệp lên">
+              <button class="u001-btn glass-control" type="button" id="uploadBtn" aria-label="Tải tệp lên">
                 <span class="u001-txt">
                   <span>Tải tệp lên</span>
                   <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
@@ -367,3 +374,4 @@
 </body>
 
 </html>
+

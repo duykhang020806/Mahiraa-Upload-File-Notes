@@ -6,6 +6,242 @@ const IS_CNOTE = location.hostname === "cnote.site" || location.hostname.endsWit
 const SITE_BASE = IS_CNOTE
   ? "https://cnote.site" : "https://mahira.top";
 
+// ===== 0. AUTO & CLICKABLE VI / EN LANGUAGE ENGINE =====
+const I18N = {
+  vi: {
+    rail: {
+      code: "Tra cứu (Mã 4 số)",
+      txt: "Ghi chú (TXT)",
+      file: "Tải tệp (FILE)",
+      url: "Rút gọn (URL)"
+    },
+    titles: {
+      cnote: {
+        code: "Cnote.site nền tảng chia sẻ",
+        txt: "Ghi chú (TXT) – Cnote.site",
+        file: "Tải tệp & Ảnh (FILE) – Cnote.site",
+        url: "Rút gọn liên kết (URL) – Cnote.site"
+      },
+      mahira: {
+        code: "Mahira – Tra cứu & Chuyển hướng liên kết",
+        txt: "Mahira TXT – Chia sẻ ghi chú & mã nguồn",
+        file: "Mahira File – Tải tệp tin & hình ảnh siêu tốc",
+        url: "Mahira URL – Rút gọn liên kết & Tạo mã QR"
+      }
+    },
+    codeTitle: "Truy cập nhanh nội dung",
+    codePrompt: "4 ký tự của bạn là?",
+    chipTxt: "Tạo ghi chú (TXT)",
+    chipFile: "Tải tệp lên (FILE)",
+    chipUrl: "Rút gọn Link (URL)",
+    txtTitle: "Chia sẻ ghi chú & mã nguồn",
+    paste: "Dán",
+    clear: "Xóa",
+    txtPlaceholder: "Nhập hoặc dán nội dung văn bản / mã nguồn tại đây...",
+    createNote: "Tạo ghi chú",
+    createdNote: "Đã tạo",
+    charsUnit: "ký tự",
+    wordsUnit: "từ",
+    fileTitle: "Tải và chia sẻ tệp tin & hình ảnh siêu tốc",
+    dropTitle: "Kéo thả tệp hoặc ảnh vào đây hoặc <em>chọn tệp</em>",
+    dropSub: "Hỗ trợ hình ảnh (PNG, JPG, WEBP, GIF, SVG) & tệp tin (ZIP, PDF, DOCX, MP4...) · tối đa 95 MB",
+    uploadFile: "Tải tệp lên",
+    uploadedFile: "Đã tải lên",
+    urlTitle: "Rút gọn liên kết siêu tốc",
+    urlPlaceholder: "Dán liên kết dài vào đây (https://...)",
+    createQr: "Tạo mã QR",
+    shortenLink: "Rút gọn Link",
+    shortenedLink: "Đã rút gọn",
+    shortSuccess: "Rút gọn thành công",
+    copy: "Sao chép",
+    open: "Mở",
+    qrShort: "QR Link ngắn",
+    qrOriginal: "QR Link gốc",
+    downloadQr: "Tải ảnh QR Code (.png)",
+    ttl: {
+      "86400": "1 ngày",
+      "604800": "7 ngày",
+      "1296000": "15 ngày",
+      "2592000": "30 ngày",
+      "0": "Vĩnh viễn"
+    },
+    langToggleTitle: "Chuyển sang Tiếng Anh (EN)"
+  },
+  en: {
+    rail: {
+      code: "Lookup (4-char)",
+      txt: "Notes (TXT)",
+      file: "Upload (FILE)",
+      url: "Shorten (URL)"
+    },
+    titles: {
+      cnote: {
+        code: "Cnote.site – Share Notes, Files & Short Links",
+        txt: "Notes (TXT) – Cnote.site",
+        file: "File & Image Host (FILE) – Cnote.site",
+        url: "URL Shortener (URL) – Cnote.site"
+      },
+      mahira: {
+        code: "Mahira – Quick Code Lookup & Sharing",
+        txt: "Mahira TXT – Share Notes & Code",
+        file: "Mahira File – Fast File & Image Sharing",
+        url: "Mahira URL – Instant URL Shortener & QR"
+      }
+    },
+    codeTitle: "Quick Content Lookup",
+    codePrompt: "Enter your 4-character code",
+    chipTxt: "Create Note (TXT)",
+    chipFile: "Upload File (FILE)",
+    chipUrl: "Shorten URL (URL)",
+    txtTitle: "Share Notes & Code",
+    paste: "Paste",
+    clear: "Clear",
+    txtPlaceholder: "Type or paste your text or source code here...",
+    createNote: "Create Note",
+    createdNote: "Created",
+    charsUnit: "chars",
+    wordsUnit: "words",
+    fileTitle: "Fast File & Image Sharing",
+    dropTitle: "Drag & drop files or images here, or <em>browse</em>",
+    dropSub: "Supports images (PNG, JPG, WEBP, GIF, SVG) & files (ZIP, PDF, DOCX, MP4...) · up to 95 MB",
+    uploadFile: "Upload File",
+    uploadedFile: "Uploaded",
+    urlTitle: "Instant URL Shortener",
+    urlPlaceholder: "Paste a long URL here (https://...)",
+    createQr: "Create QR",
+    shortenLink: "Shorten URL",
+    shortenedLink: "Shortened",
+    shortSuccess: "Shortened successfully",
+    copy: "Copy",
+    open: "Open",
+    qrShort: "Short Link QR",
+    qrOriginal: "Original Link QR",
+    downloadQr: "Download QR Code (.png)",
+    ttl: {
+      "86400": "1 day",
+      "604800": "7 days",
+      "1296000": "15 days",
+      "2592000": "30 days",
+      "0": "Never"
+    },
+    langToggleTitle: "Switch to Vietnamese (VI)"
+  }
+};
+
+function detectInitialLang() {
+  const param = new URLSearchParams(location.search).get("lang")?.toLowerCase();
+  if (param === "vi" || param === "en") return param;
+  const cookieMatch = /(?:^|;\s*)mahira_lang=(vi|en)(?:;|$)/i.exec(document.cookie);
+  if (cookieMatch) return cookieMatch[1].toLowerCase();
+  try {
+    const saved = localStorage.getItem("mahira_lang");
+    if (saved === "vi" || saved === "en") return saved;
+  } catch (e) {}
+  const htmlLang = document.documentElement.dataset.lang;
+  if (htmlLang === "vi" || htmlLang === "en") return htmlLang;
+  return (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+}
+
+let currentLang = detectInitialLang();
+
+function applyLang(lang, persist = false) {
+  currentLang = lang === "en" ? "en" : "vi";
+  const t = I18N[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dataset.lang = currentLang;
+
+  if (persist) {
+    try { localStorage.setItem("mahira_lang", currentLang); } catch (e) {}
+    document.cookie = `mahira_lang=${currentLang}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+
+  const toggleBtn = document.getElementById("langToggleBtn");
+  if (toggleBtn) {
+    toggleBtn.textContent = currentLang === "en" ? "English" : "Vietnamese";
+    toggleBtn.title = t.langToggleTitle;
+    toggleBtn.setAttribute("aria-label", t.langToggleTitle);
+  }
+
+  // Left sidebar nav links (React GlassTabs observes data-lang & updates automatically)
+  document.querySelectorAll("#mahiraSideRail .u040-it").forEach((it) => {
+    const tab = it.dataset.tab;
+    const span = it.querySelector("span");
+    if (tab && span && t.rail[tab]) span.textContent = t.rail[tab];
+  });
+
+  // Tab 1: Code
+  const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+  const setHtml = (sel, val) => { const el = document.querySelector(sel); if (el) el.innerHTML = val; };
+  setTxt("#viewCode .intro-title", t.codeTitle);
+  setTxt("#viewCode .u026-t", t.codePrompt);
+  setHtml('.code-tool-chip[data-tab="txt"]', `<i class="fa-solid fa-file-lines"></i> ${t.chipTxt}`);
+  setHtml('.code-tool-chip[data-tab="file"]', `<i class="fa-solid fa-cloud-arrow-up"></i> ${t.chipFile}`);
+  setHtml('.code-tool-chip[data-tab="url"]', `<i class="fa-solid fa-link"></i> ${t.chipUrl}`);
+
+  // Tab 2: TXT
+  setTxt("#viewTxt .intro-title", t.txtTitle);
+  setTxt("#pasteBtn .btn-text", t.paste);
+  setTxt("#clearBtn .btn-text", t.clear);
+  const ta = document.getElementById("textarea");
+  if (ta) ta.placeholder = t.txtPlaceholder;
+  setTxt("#submitBtn .u001-txt > span:first-child", t.createNote);
+  setTxt("#submitBtn .u001-done > span", t.createdNote);
+  const submitBtnEl = document.getElementById("submitBtn");
+  if (submitBtnEl) submitBtnEl.setAttribute("aria-label", t.createNote);
+
+  // Tab 3: FILE
+  setTxt("#viewFile .intro-title", t.fileTitle);
+  setHtml("#dropzone b", t.dropTitle);
+  setTxt("#dropzone small", t.dropSub);
+  setTxt("#uploadBtn .u001-txt > span:first-child", t.uploadFile);
+  setTxt("#uploadBtn .u001-done > span", t.uploadedFile);
+  const uploadBtnEl = document.getElementById("uploadBtn");
+  if (uploadBtnEl) uploadBtnEl.setAttribute("aria-label", t.uploadFile);
+
+  // Tab 4: URL
+  setTxt("#viewUrl .intro-title", t.urlTitle);
+  const urlIn = document.getElementById("urlInput");
+  if (urlIn) urlIn.placeholder = t.urlPlaceholder;
+  setTxt("#pasteUrlBtn span", t.paste);
+  setTxt("#createQrBtn span", t.createQr);
+  setTxt("#shortenBtn .u001-txt > span:first-child", t.shortenLink);
+  setTxt("#shortenBtn .u001-done > span", t.shortenedLink);
+  const shortenBtnEl = document.getElementById("shortenBtn");
+  if (shortenBtnEl) shortenBtnEl.setAttribute("aria-label", t.shortenLink);
+  setHtml("#shortLinkSection .url-result-badge", `<i class="fa-solid fa-circle-check"></i> ${t.shortSuccess}`);
+  setTxt("#copyUrlBtn .btn-text", t.copy);
+  setTxt("#openUrlBtn .btn-text", t.open);
+  setHtml("#tabQrShort", `<i class="fa-solid fa-link"></i> ${t.qrShort}`);
+  setHtml("#tabQrOriginal", `<i class="fa-solid fa-globe"></i> ${t.qrOriginal}`);
+  setHtml("#downloadQrBtn", `<i class="fa-solid fa-download"></i> ${t.downloadQr}`);
+
+  // Expiry selects & static dropdown options
+  document.querySelectorAll("#ttlSelect option, #fileTtlSelect option").forEach((opt) => {
+    if (t.ttl[opt.value]) opt.textContent = t.ttl[opt.value];
+  });
+  document.querySelectorAll(".dropdown-option").forEach((opt) => {
+    const val = opt.getAttribute("data-value");
+    const lbl = opt.querySelector(".label");
+    if (val && lbl && t.ttl[val]) lbl.textContent = t.ttl[val];
+  });
+  const txtSel = document.getElementById("ttlSelect");
+  if (txtSel && t.ttl[txtSel.value]) setTxt("#txtTtlDropdown .dropdown-trigger .label", t.ttl[txtSel.value]);
+  const fileSel = document.getElementById("fileTtlSelect");
+  if (fileSel && t.ttl[fileSel.value]) setTxt("#expireCurrent", t.ttl[fileSel.value]);
+
+  // Refresh stats units if updateCounts exists
+  if (typeof updateCounts === "function") updateCounts();
+
+  // Update page title for current tab
+  const activeTab = typeof getActiveTabFromHash === "function" ? getActiveTabFromHash() : "code";
+  const titleMap = IS_CNOTE ? t.titles.cnote : t.titles.mahira;
+  document.title = titleMap[activeTab] || titleMap.code;
+}
+
+document.getElementById("langToggleBtn")?.addEventListener("click", () => {
+  applyLang(currentLang === "vi" ? "en" : "vi", true);
+});
+
 // ===== 1. 3-MODE LIQUID GLASS SWITCHER (LIGHT, DARK, DIM) =====
 const switcher = document.querySelector(".switcher");
 
@@ -62,11 +298,13 @@ applyTheme(savedTheme, true);
 
 // ===== 2. TOAST NOTIFICATION =====
 const toast = document.querySelector("#toast");
+let toastTimer;
 function showToast(message, ok = false) {
   if (!toast) return;
   toast.textContent = message;
   toast.className = "toast show" + (ok ? " success" : " error");
-  setTimeout(() => toast.classList.remove("show"), 3500);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
 }
 
 // ===== 3. HASH ROUTING & SIDE RAIL (.u040) NAVIGATION =====
@@ -74,10 +312,28 @@ function showToast(message, ok = false) {
 const validTabs = ['code', 'txt', 'file', 'url'];
 
 function getActiveTabFromHash() {
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  if (path === '/txt' || path === '/file' || path === '/url') return path.slice(1);
   const hash = window.location.hash.replace('#', '').toLowerCase();
   if (validTabs.includes(hash)) return hash;
   if (!hash || hash === 'home' || hash === 'code') return 'code';
   return 'code';
+}
+
+function tabToPath(tab) {
+  return tab === 'code' ? '/' : '/' + tab;
+}
+
+function navigateToTab(tabId, push = true) {
+  const target = validTabs.includes(tabId) ? tabId : 'code';
+  const nextPath = tabToPath(target);
+  if (window.location.pathname !== nextPath || window.location.hash) {
+    try {
+      if (push) history.pushState({ tab: target }, '', nextPath);
+      else history.replaceState({ tab: target }, '', nextPath);
+    } catch (e) {}
+  }
+  switchTab(target);
 }
 
 function updateRailHighlight(targetTab) {
@@ -91,8 +347,8 @@ function updateRailHighlight(targetTab) {
   let matchedIt = null;
 
   items.forEach(it => {
-    const href = it.getAttribute('href') || '';
-    const isTarget = href === '#' + target || (target === 'code' && (href === '#code' || href === '#'));
+    const tab = it.dataset.tab || (it.getAttribute('href') || '').replace(/^[#/]+/, '') || 'code';
+    const isTarget = tab === target;
     if (isTarget) {
       it.setAttribute('aria-current', 'page');
       matchedIt = it;
@@ -103,17 +359,9 @@ function updateRailHighlight(targetTab) {
 
   if (!matchedIt) matchedIt = items[0];
 
-  function place() {
-    if (matchedIt && hl && matchedIt.parentNode) {
-      const y = matchedIt.parentNode.offsetTop;
-      hl.style.setProperty('--y', y + 'px');
-    }
+  if (matchedIt && hl && !hl.parentElement.classList.contains('is-dragging')) {
+    hl.style.setProperty('--y', matchedIt.parentNode.offsetTop + 'px');
   }
-
-  place();
-  requestAnimationFrame(place);
-  setTimeout(place, 50);
-  setTimeout(place, 200);
 }
 window.updateRailHighlight = updateRailHighlight;
 
@@ -124,6 +372,8 @@ function switchTab(tabId) {
     const view = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
     if (view) view.classList.toggle('active', t === target);
   });
+
+  delete document.body.dataset.initialTab;
 
   // Always update rail highlight to the exact active tab
   updateRailHighlight(target);
@@ -138,13 +388,9 @@ function switchTab(tabId) {
   }
 
   // Update Page Title
-  const titles = {
-    code: 'Mahira – Tra cứu & Chuyển hướng liên kết',
-    txt: 'Mahira TXT – Chia sẻ ghi chú & mã nguồn',
-    file: 'Mahira File – Tải tệp tin & hình ảnh siêu tốc',
-    url: 'Mahira URL – Rút gọn liên kết & Tạo mã QR'
-  };
-  document.title = IS_CNOTE ? "Cnote.site nền tảng chia sẻ" : (titles[target] || titles.code);
+  const t = I18N[currentLang] || I18N.vi;
+  const titles = IS_CNOTE ? t.titles.cnote : t.titles.mahira;
+  document.title = titles[target] || titles.code;
 }
 
 // Initialize Side Rail controls (toggle, mobile drawer, resize)
@@ -168,7 +414,7 @@ function switchTab(tabId) {
   }
 
   try {
-    if (window.innerWidth > 768 && localStorage.getItem('mahira_rail_wide') === '1') {
+    if (window.innerWidth > 768 && localStorage.getItem('mahira_rail_wide') !== '0') {
       setWide(true);
     }
   } catch(e) {}
@@ -216,13 +462,25 @@ function switchTab(tabId) {
   });
 
   its.forEach((it) => {
-    it.addEventListener('click', () => {
-      const href = it.getAttribute('href') || '';
-      const tab = href.replace('#', '');
+    it.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const tab = it.dataset.tab || (it.getAttribute('href') || '').replace(/^[#/]+/, '') || 'code';
       if (validTabs.includes(tab)) {
-        updateRailHighlight(tab);
+        e.preventDefault();
+        navigateToTab(tab, true);
       }
       if (window.innerWidth <= 768) closeMobile();
+    });
+  });
+
+  document.querySelectorAll('.code-tool-chip[data-tab]').forEach((chip) => {
+    chip.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const tab = chip.dataset.tab;
+      if (validTabs.includes(tab)) {
+        e.preventDefault();
+        navigateToTab(tab, true);
+      }
     });
   });
 
@@ -231,13 +489,21 @@ function switchTab(tabId) {
   });
 })();
 
-window.addEventListener('hashchange', () => {
+window.addEventListener('popstate', () => {
   switchTab(getActiveTabFromHash());
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  switchTab(getActiveTabFromHash());
+window.addEventListener('hashchange', () => {
+  const tab = getActiveTabFromHash();
+  navigateToTab(tab, false);
 });
+
+// app.js runs after the views, so activation need not wait for WebGL or QR scripts.
+if (window.location.hash) {
+  navigateToTab(getActiveTabFromHash(), false);
+} else {
+  switchTab(getActiveTabFromHash());
+}
 
 window.addEventListener('load', () => {
   updateRailHighlight(getActiveTabFromHash());
@@ -274,7 +540,7 @@ window.addEventListener('load', () => {
     if (input) {
       input.value = '';
       paint();
-      say('Nhập đủ 4 ký tự để tự động chuyển hướng');
+      say('');
       root.classList.remove('is-ok', 'is-bad', 'is-check');
     }
   });
@@ -289,7 +555,7 @@ window.addEventListener('load', () => {
         root.classList.remove('is-bad');
         input.value = '';
         paint();
-        say('Nhập đủ 4 ký tự để tự động chuyển hướng');
+        say('');
         input.focus();
       }, rm ? 300 : 750);
       return;
@@ -312,7 +578,7 @@ window.addEventListener('load', () => {
         later(() => {
           input.value = '';
           paint();
-          say('Nhập đủ 4 ký tự để tự động chuyển hướng');
+          say('');
           window.location.href = SITE_BASE + '/' + encodeURIComponent(targetId);
         }, rm ? 150 : 500);
       } else {
@@ -322,7 +588,7 @@ window.addEventListener('load', () => {
           root.classList.remove('is-bad');
           input.value = '';
           paint();
-          say('Nhập đủ 4 ký tự để tự động chuyển hướng');
+          say('');
           input.focus();
         }, data.expired ? 8000 : (rm ? 600 : 1200));
       }
@@ -334,7 +600,7 @@ window.addEventListener('load', () => {
         root.classList.remove('is-bad');
         input.value = '';
         paint();
-        say('Nhập đủ 4 ký tự để tự động chuyển hướng');
+        say('');
         input.focus();
       }, rm ? 600 : 1000);
     }
@@ -353,7 +619,7 @@ window.addEventListener('load', () => {
     if (input.value.length === 4) {
       verify();
     } else {
-      say(input.value.length > 0 ? `Còn ${4 - input.value.length} ký tự...` : 'Nhập đủ 4 ký tự để tự động chuyển hướng');
+      say(input.value.length > 0 ? `Còn ${4 - input.value.length} ký tự...` : '');
     }
   });
 
@@ -378,8 +644,8 @@ function updateCounts() {
   const chars = text.length;
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
-  if (charCount) charCount.innerHTML = `<i class="fa-solid fa-align-left" aria-hidden="true"></i> ${chars.toLocaleString()} ký tự`;
-  if (wordCount) wordCount.innerHTML = `<i class="fa-solid fa-paragraph" aria-hidden="true"></i> ${words.toLocaleString()} từ`;
+  if (charCount) charCount.innerHTML = `<i class="fa-solid fa-align-left" aria-hidden="true"></i> ${chars.toLocaleString()} ${(I18N[currentLang] || I18N.vi).charsUnit}`;
+  if (wordCount) wordCount.innerHTML = `<i class="fa-solid fa-paragraph" aria-hidden="true"></i> ${words.toLocaleString()} ${(I18N[currentLang] || I18N.vi).wordsUnit}`;
 
   if (clearBtn) {
     clearBtn.style.display = chars > 0 ? "inline-flex" : "none";
@@ -998,3 +1264,5 @@ urlInput?.addEventListener("keydown", (e) => {
     shortenBtn?.click();
   }
 });
+
+applyLang(currentLang, false);

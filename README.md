@@ -1,49 +1,32 @@
-# Mahira Upload / Cnote
+# Mahira Text — ctxt-style ephemeral paste
 
-Nền tảng chia sẻ ghi chú, tệp tin, hình ảnh và rút gọn liên kết, chạy trên Cloudflare Workers + R2.
+Mô hình:
+- Cloudflare Worker xử lý API và URL `/123456`
+- Cloudflare R2 lưu nội dung
+- Paste có TTL: 5 phút / 30 phút / 1 giờ / 8 giờ / 1 ngày
+- Text được gửi và lưu nguyên văn UTF-8, không trim/JSON/Base64
+- File tối đa 100 MB trong phiên bản Worker này
+- Không cần VPS Windows để web hoạt động
 
-## Tính năng
+## Deploy
 
-- Tra cứu nội dung bằng mã 4 ký tự.
-- Chia sẻ ghi chú UTF-8, ảnh và tệp; giao diện nhận file tối đa 95 MB, API giới hạn 100 MiB.
-- Thời hạn lưu: 1, 7, 15, 30 ngày hoặc không hết hạn.
-- Rút gọn URL và tạo mã QR.
-- Giao diện sáng, tối và dim; hỗ trợ màn hình di động.
-- Nhận diện riêng cho Mahira và Cnote theo hostname.
-- Trang lỗi tiếng Việt, hiển thị thông tin hết hạn khi còn dữ liệu thời gian.
-- Backup tùy chọn sang nhóm/kênh Telegram riêng cho file tối đa 50 MiB.
-
-## Cài đặt và chạy
-
-Dùng Node.js 24 hoặc mới hơn.
-
-```powershell
-git clone https://github.com/duykhang020806/mahira-upload.git
-cd mahira-upload
-npm ci
-npm test
-npm run dev
-```
-
-## Triển khai lên Cloudflare
-
-1. Sửa tên Worker và bucket R2 trong `wrangler.json` cho tài khoản của bạn.
-2. Đăng nhập và tạo bucket (nếu chưa có):
-
-   ```powershell
+1. Cài Node.js LTS trên MÁY CÁ NHÂN (chỉ để deploy, không phải server).
+2. Mở CMD/PowerShell tại thư mục này:
+   npm install
+3. Đăng nhập:
    npx wrangler login
+4. Tạo bucket nếu chưa có:
    npx wrangler r2 bucket create mahira-notes
-   ```
-
-3. Deploy:
-
-   ```powershell
+5. Deploy:
    npm run deploy
-   ```
 
-4. Trong Cloudflare Dashboard → Workers & Pages → Worker → Settings → Domains & Routes, gắn tên miền cần dùng. Dự án hiện nhận diện `mahira.top` / `upload.mahira.top` và `cnote.site` / `upload.cnote.site`. Khi dùng tên miền khác, cập nhật ánh xạ hostname/URL trong `src/index.js`, `src/cnote-branding.js` và các file `public/`.
+Sau khi deploy, test URL workers.dev trước.
 
-Bản công khai đặt `TELEGRAM_BACKUP_ENABLED=false`. Token bot và ID nhóm/kênh được cấu hình riêng bằng Wrangler Secret, không nằm trong repository.
+## Gắn txt.mahira.top
+
+Cloudflare Dashboard → Workers & Pages → Worker → Settings → Domains & Routes → Add → Custom Domain → txt.mahira.top
+
+Nếu txt.mahira.top đang có DNS record CNAME, cần xử lý record hiện tại trước khi thêm Custom Domain.
 
 ## Lưu ý TTL
 
@@ -85,8 +68,6 @@ Tính năng mặc định **tắt** cho tới khi bạn tạo bot/nhóm và cấ
 
    Lấy `id` của đúng nhóm, bao gồm dấu âm (thường dạng `-100...`). Nếu chưa thấy, gửi lại lệnh có nhắc username bot rồi chạy lại. Dùng bot mới riêng cho backup; không cài webhook cho bot này.
 
-Với kênh riêng tư (Channel), thêm bot tại **Administrators → Add Administrator** và bật **Post Messages**. ID kênh có thể lấy từ link tin nhắn: ví dụ `https://t.me/c/1234567890/5` tương ứng ID Bot API `-1001234567890`. Dùng ID của đúng nhóm/kênh của bạn khi cấu hình secret.
-
 ### Cấu hình và bật
 
 Trong thư mục chứa `wrangler.json`, chạy lần lượt và nhập giá trị ở lời nhắc:
@@ -106,7 +87,7 @@ Nếu muốn dừng gửi, đổi lại `"false"` và deploy; file đang chờ v
 3. Trong R2 Dashboard, xem `telegram-backup/records/`: bản ghi `sent` chứa `chatId`, `messageId`, `fileId`; `retrying` chứa số lần thử, mã lỗi và thời điểm thử tiếp. Có thể dùng `npx wrangler tail` để xem sự kiện `telegram_backup_retry` / `telegram_backup_enqueue_failed`.
 4. Upload file lớn hơn 50 MB: vẫn nhận link web, `backup.status` là `skipped`, không có file mới trong nhóm.
 
-Không đặt R2 Lifecycle xóa toàn bucket theo tuổi: phải loại trừ prefix `telegram-backup/` và `expired/`, hoặc chỉ áp dụng cho prefix dữ liệu công khai. Hàng đợi/bản ghi không được công khai qua các route của web.
+Không đặt R2 Lifecycle xóa toàn bucket theo tuổi: phải loại trừ prefix `telegram-backup/`, hoặc chỉ áp dụng cho prefix dữ liệu công khai. Hàng đợi/bản ghi không được công khai qua các route của web.
 
 Nếu Telegram đã nhận file nhưng kết nối bị ngắt trước khi Worker lưu xác nhận, lần thử lại có thể tạo bản trùng; đối chiếu mã upload/thời gian trong caption và bản ghi R2 để nhận biết. Đây là backup phụ, không phải cơ chế gửi đúng một lần tuyệt đối.
 

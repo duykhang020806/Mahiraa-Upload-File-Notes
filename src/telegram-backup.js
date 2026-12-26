@@ -155,7 +155,11 @@ export async function processTelegramBackups(env) {
       );
       const result = await response.json();
       retryAfter = Math.max(0, Number(result.parameters?.retry_after) || 0);
-      if (!response.ok || !result.ok || !result.result?.document?.file_id) {
+      const message = result.result;
+      const media = message?.document || message?.audio || message?.animation ||
+        message?.video || message?.voice || message?.video_note || message?.sticker ||
+        (Array.isArray(message?.photo) ? message.photo[message.photo.length - 1] : null);
+      if (!response.ok || !result.ok || !media?.file_id) {
         errorCode = `telegram_${Number(result.error_code) || response.status}`;
         throw new Error(errorCode);
       }
@@ -163,9 +167,9 @@ export async function processTelegramBackups(env) {
       await env.NOTES.put(recordKey, JSON.stringify({
         ...record, status: "sent", attempts: record.attempts + 1,
         errorCode: null, nextAttemptAt: null,
-        sentAt: Date.now(), chatId: result.result.chat.id,
-        messageId: result.result.message_id, fileId: result.result.document.file_id,
-        fileUniqueId: result.result.document.file_unique_id
+        sentAt: Date.now(), chatId: message.chat.id,
+        messageId: message.message_id, fileId: media.file_id,
+        fileUniqueId: media.file_unique_id
       }), JSON_OPTIONS);
     } catch {
       const attempts = record.attempts + 1;

@@ -21,6 +21,6 @@
     ]
   },
   "vars": {
-    "TELEGRAM_BACKUP_ENABLED": "false"
+    "TELEGRAM_BACKUP_ENABLED": "true"
   }
 }

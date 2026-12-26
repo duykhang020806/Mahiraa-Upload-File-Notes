@@ -1,6 +1,6 @@
 // src/index.js
 import { enqueueTelegramBackup, processTelegramBackups } from "./telegram-backup.js";
-import { brandCnoteAsset, CNOTE_TITLE } from "./cnote-branding.js";
+import { applyRouteSeo, brandCnoteAsset, CNOTE_TITLE, detectLang, normalizeAppRoute } from "./cnote-branding.js";
 import { rememberExpiredLink, getExpiredLink, expiredCheckResult, linkErrorResponse } from "./link-errors.js";
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB
 const MAX_FILE_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB
@@ -146,10 +146,14 @@ function formatBytes(bytes) {
   return (bytes / Math.pow(k, i)).toFixed(1) + " " + sizes[i];
 }
 
-function viewerHtml(id, text, expiresAt, createUrl = "/", titleBrand = "Context") {
+function viewerHtml(id, text, expiresAt, createUrl = "/", titleBrand = "Context", lang = "vi") {
+  const isEn = lang === "en";
+  const t = isEn
+    ? { newNote: "New Note", copyAll: "Copy All", copied: "Copied", enterCode: "Enter Code", codePlaceholder: "4-digit code", go: "Go", invalidCode: "Please enter a 4-digit code." }
+    : { newNote: "Tạo mới", copyAll: "Copy All", copied: "Đã sao chép", enterCode: "Nhập 4 số", codePlaceholder: "Nhập 4 số", go: "Đi đến", invalidCode: "Vui lòng nhập đủ 4 chữ số." };
   const safeJson = JSON.stringify(text).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   return `<!DOCTYPE html>
-<html>
+<html lang="${isEn ? "en" : "vi"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -170,6 +174,7 @@ function viewerHtml(id, text, expiresAt, createUrl = "/", titleBrand = "Context"
   }, true);
 })();
 </script>
+<script defer src="/glass-rail.js"></script>
 <style>
 body {
     margin: 0;
@@ -193,44 +198,61 @@ body {
     align-items: center;
     pointer-events: auto;
 }
-/* Updated Modern Buttons */
-.btn {
-    background: #475569;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 9px 18px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-    text-decoration: none;
+/* A resting glass surface is available before the interactive layer loads. */
+.reader-action {
+    --face: rgba(250,252,255,.92);
+    --edge: #ffffff;
+    --ink: #19243a;
+    --shade: #13274820;
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    font-family: inherit;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    font: 600 14px/1.2 system-ui,sans-serif;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
     user-select: none;
+    transition: color .16s ease, transform .18s ease;
 }
-.btn:hover {
-    background: #334155;
-    transform: translateY(-1.5px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+.reader-action .action-content { display:contents; }
+.reader-action::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    border-radius:inherit;
+    background:linear-gradient(150deg,#ffffff25,transparent 65%,#ffffff18),var(--face);
+    backdrop-filter:blur(16px) saturate(150%);
+    box-shadow:inset 0 0 0 1px var(--edge),inset 0 3px 6px var(--shade),
+        inset 0 -2px 3px var(--edge),0 4px 12px -3px var(--shade);
+    transition:opacity .16s ease;
 }
-.btn:active {
-    transform: translateY(0);
+.reader-action > canvas { opacity:0; transition:opacity .16s ease; }
+.reader-action[data-glass-ready]:is(:hover,:focus-visible,:active)::before { opacity:0; }
+.reader-action[data-glass-ready]:is(:hover,:focus-visible,:active) > canvas { opacity:1; }
+.reader-action[data-glass-tone=dark]:is(:hover,:focus-visible,:active) { color:#fff; }
+.reader-action[data-glass-tone=light]:is(:hover,:focus-visible,:active) { color:#14213a; }
+.reader-action:focus-visible { outline:2px solid #388bff; outline-offset:3px; }
+.reader-action svg { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.reader-action.btn-primary, #gotoBtn[aria-expanded=true] { --face:#e2eeffed; --ink:#1455be; }
+#copyBtn { min-width:137px; }
+#copyBtn.copied { --face:#dcfce7; --ink:#086746; }
+#copyBtn.copied .copy-icon, #copyBtn:not(.copied) .check-icon { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+    .reader-action:not([data-glass-ready]):hover { transform:scale(1.04); }
+    .reader-action:not([data-glass-ready]):active { transform:scale(.97); }
 }
-.btn-primary {
-    background: linear-gradient(135deg, #0284c7 0%, #00d2ff 100%);
-    border: 1px solid rgba(0, 210, 255, 0.4);
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(0, 210, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-}
-.btn-primary:hover {
-    background: linear-gradient(135deg, #0369a1 0%, #38e1ff 100%);
-    box-shadow: 0 6px 20px rgba(0, 210, 255, 0.45);
-    transform: translateY(-1.5px);
+@media (prefers-reduced-motion:reduce) {
+    .reader-action, .reader-action::before, .reader-action > canvas { transition:none; }
 }
 /* Updated Modern 4-Digit Box */
 #qrBox {
@@ -292,11 +314,13 @@ pre {
     }
     #topBar { padding: 10px 12px; }
     #topLeft, #topButtons { gap: 6px; }
-    .btn {
-        font-size: 13px;
-        padding: 7px 14px;
-        border-radius: 999px;
+    .reader-action {
+        --face:#262a32ed; --ink:#f4f6fb; --edge:#ffffff26; --shade:#0005;
+        font-size:13px; padding:0 12px; gap:6px; min-height:40px;
     }
+    .reader-action.btn-primary, #gotoBtn[aria-expanded=true] { --face:#153463ed; --ink:#bbd9ff; }
+    #copyBtn { min-width:122px; }
+    #copyBtn.copied { --face:#093f35; --ink:#9af4ce; }
     #qrBox {
         top: 56px; right: 12px;
         background: #1e293b;
@@ -313,16 +337,26 @@ pre {
         margin-top: 55px !important;
     }
 }
+@media (max-width:385px) {
+    #topBar { padding-inline:8px; }
+    .reader-action { padding-inline:9px; font-size:12px; gap:4px; }
+    .reader-action svg { width:15px; height:15px; }
+    #copyBtn { min-width:108px; }
+}
+@media (max-width:345px) {
+    #topButtons .reader-action svg { display:none; }
+    #copyBtn { min-width:90px; }
+}
 </style>
 </head>
 <body>
 <div id="topBar">
     <div id="topLeft">
-        <a href="${createUrl}" id="newBtn" class="btn btn-primary">Tạo mới</a>
+        <a href="${createUrl}" id="newBtn" class="reader-action btn-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${t.newNote}</a>
     </div>
     <div id="topButtons">
-        <button id="copyBtn" class="btn">Copy All</button>
-        <button id="gotoBtn" class="btn">Nhập 4 số</button>
+        <button id="copyBtn" class="reader-action"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span id="copyLabel" aria-live="polite">${t.copyAll}</span></button>
+        <button id="gotoBtn" class="reader-action" aria-controls="qrBox" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></svg>${t.enterCode}</button>
     </div>
 </div>
 <div id="qrBox">
@@ -332,15 +366,16 @@ pre {
     inputmode="numeric"
     pattern="[0-9]{4}"
     maxlength="4"
-    placeholder="Nhập 4 số"
+    placeholder="${t.codePlaceholder}"
     autocomplete="off"
     oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)"
   >
-  <button id="goNote" class="btn btn-primary">Đi đến</button>
+  <button id="goNote" class="reader-action btn-primary">${t.go}</button>
 </div>
 <pre id="contentBox"></pre>
 <script>
-const originalText = "Copy All";
+const copyLabel = document.getElementById("copyLabel");
+let resetCopy;
 const contentBox = document.getElementById("contentBox");
 const copyBtn = document.getElementById("copyBtn");
 const gotoBtn = document.getElementById("gotoBtn");
@@ -361,13 +396,12 @@ copyBtn.addEventListener("click", async () => {
     document.execCommand("copy");
     document.body.removeChild(ta);
   }
-  copyBtn.textContent = "Đã sao chép!";
-  copyBtn.style.background = "#10b981";
-  copyBtn.style.borderColor = "#10b981";
-  setTimeout(() => {
-    copyBtn.textContent = originalText;
-    copyBtn.style.background = "";
-    copyBtn.style.borderColor = "";
+  clearTimeout(resetCopy);
+  copyLabel.textContent = ${JSON.stringify(t.copied)};
+  copyBtn.classList.add("copied");
+  resetCopy = setTimeout(() => {
+    copyLabel.textContent = ${JSON.stringify(t.copyAll)};
+    copyBtn.classList.remove("copied");
   }, 2000);
 });
 
@@ -375,6 +409,7 @@ gotoBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   const isVisible = qrBox.style.display === "flex";
   qrBox.style.display = isVisible ? "none" : "flex";
+  gotoBtn.setAttribute("aria-expanded", String(!isVisible));
   if (!isVisible) {
     noteCode.focus();
   }
@@ -383,6 +418,7 @@ gotoBtn.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (qrBox.style.display === "flex" && !qrBox.contains(e.target) && !gotoBtn.contains(e.target)) {
     qrBox.style.display = "none";
+    gotoBtn.setAttribute("aria-expanded", "false");
   }
 });
 
@@ -390,7 +426,7 @@ function openNote() {
   const code = noteCode.value.replace(/\\D/g, "").slice(0, 4);
   noteCode.value = code;
   if (code.length !== 4) {
-    alert("Vui lòng nhập đủ 4 chữ số.");
+    alert(${JSON.stringify(t.invalidCode)});
     noteCode.focus();
     return;
   }
@@ -584,8 +620,29 @@ copyBtn.addEventListener("click", async () => {
 </html>`;
 }
 
-function fileViewerHtml(id, meta, downloadUrl, createUrl = "https://file.mahira.top/", titleBrand = "Mahira File") {
-  const expiry = meta.expiresAt ? new Date(meta.expiresAt).toLocaleString("vi-VN") : "Vĩnh viễn";
+function formatRemainingExpiry(expiresAt, isEn) {
+  if (!expiresAt) return isEn ? "Never" : "Vĩnh viễn";
+  const remaining = Math.max(0, Number(expiresAt) - Date.now());
+  if (remaining >= 86400000) {
+    const d = Math.ceil(remaining / 86400000);
+    return isEn ? `in ${d} ${d === 1 ? "day" : "days"}` : `${d} ngày nữa`;
+  }
+  if (remaining >= 3600000) {
+    const h = Math.ceil(remaining / 3600000);
+    return isEn ? `in ${h} ${h === 1 ? "hour" : "hours"}` : `${h} giờ nữa`;
+  }
+  if (remaining >= 60000) {
+    const m = Math.max(1, Math.ceil(remaining / 60000));
+    return isEn ? `in ${m} ${m === 1 ? "minute" : "minutes"}` : `${m} phút nữa`;
+  }
+  return isEn ? "in <1 minute" : "dưới 1 phút nữa";
+}
+
+function fileViewerHtml(id, meta, downloadUrl, createUrl = "https://file.mahira.top/", titleBrand = "Mahira File", lang = "vi") {
+  const isEn = lang === "en";
+  const expiryText = meta.expiresAt
+    ? `${isEn ? "Expires" : "Hết hạn"}: ${formatRemainingExpiry(meta.expiresAt, isEn)}`
+    : (isEn ? "Never expires" : "Vĩnh viễn");
   const sizeFormatted = meta.size ? formatBytes(meta.size) : "";
   const safeFilename = (meta.filename || "file").replace(/[<>"'&]/g, "");
   const ext = (safeFilename.split(".").pop() || "").toLowerCase();
@@ -594,7 +651,7 @@ function fileViewerHtml(id, meta, downloadUrl, createUrl = "https://file.mahira.
   let iconBg = "#f8fafc";
   let iconBorder = "#e2e8f0";
   let iconColor = "#2563eb";
-  let fileTypeLabel = "Tệp tin";
+  let fileTypeLabel = isEn ? "File" : "Tệp tin";
 
   if (["zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso"].includes(ext)) {
     iconClass = "fa-file-zipper";
@@ -692,7 +749,7 @@ function fileViewerHtml(id, meta, downloadUrl, createUrl = "https://file.mahira.
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #f8fafc;
-  background-image:
+  background-image: 
     radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.45) 0px, transparent 50%),
     radial-gradient(at 100% 100%, rgba(241, 245, 249, 0.8) 0px, transparent 50%),
     radial-gradient(at 50% 50%, rgba(255, 255, 255, 0.8) 0px, transparent 100%);
@@ -761,7 +818,7 @@ body {
   border: 1px solid #e2e8f0;
   border-radius: 24px;
   padding: 40px 32px;
-  box-shadow:
+  box-shadow: 
     0 1px 3px rgba(15, 23, 42, 0.04),
     0 20px 40px -15px rgba(15, 23, 42, 0.08);
   text-align: center;
@@ -895,17 +952,94 @@ body {
   .secondary-actions { flex-direction: column; gap: 8px; }
   .secondary-btn { width: 100%; padding: 11px 14px; }
 }
+.reader-action {
+  --face: rgba(250,252,255,.92);
+  --edge: #ffffff;
+  --ink: #19243a;
+  --shade: #13274820;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: color .16s ease, transform .18s ease;
+}
+.reader-action .action-content { display: contents; }
+.reader-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(150deg, #ffffff25, transparent 65%, #ffffff18), var(--face);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 3px 6px var(--shade),
+    inset 0 -2px 3px var(--edge), 0 4px 12px -3px var(--shade);
+  transition: opacity .16s ease;
+}
+.reader-action > canvas { opacity: 0; transition: opacity .16s ease; }
+.reader-action[data-glass-ready]:is(:hover, :focus-visible, :active)::before { opacity: 0; }
+.reader-action[data-glass-ready]:is(:hover, :focus-visible, :active) > canvas { opacity: 1; }
+.reader-action[data-glass-tone=dark]:is(:hover, :focus-visible, :active) { color: #fff; }
+.reader-action[data-glass-tone=light]:is(:hover, :focus-visible, :active) { color: #14213a; }
+.reader-action.btn-primary { --face: #e2eeffed; --ink: #1455be; }
+.reader-action:focus-visible { outline: 2px solid #388bff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reader-action:not([data-glass-ready]):hover { transform: scale(1.03); }
+  .reader-action:not([data-glass-ready]):active { transform: scale(.97); }
+}
+.code-pill.reader-action {
+  --face: #e2eeffed;
+  --ink: #1455be;
+  margin: 0 auto 20px;
+  min-height: 46px;
+  padding: 0 24px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.code-pill.reader-action.copied {
+  --face: #dcfce7;
+  --ink: #086746;
+}
+.download-glass-btn.reader-action {
+  --face: #e2eeffed;
+  --ink: #1455be;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
 </style>
+<script defer src="/glass-rail.js"></script>
 </head>
 <body>
 <header id="topBar">
   <div style="display: flex; gap: 8px; align-items: center;">
-    <a href="${createUrl}" class="btn-top-new"><i class="fa-solid fa-plus"></i> Tải tệp mới</a>
+    <a href="${createUrl}" class="reader-action btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> ${isEn ? "Upload New" : "Tải tệp mới"}</a>
   </div>
 </header>
 
 <main class="file-main">
   <div class="file-card">
+    <button type="button" class="reader-action code-pill" id="copyCodeBtn" title="${isEn ? "Click to copy code" : "Nhấn để sao chép mã"}">
+      <span id="copyCodeLabel">${id}</span>
+    </button>
+
     <div class="file-icon-box" style="background: ${iconBg}; border: 1px solid ${iconBorder}; color: ${iconColor};">
       <i class="fa-solid ${iconClass}"></i>
     </div>
@@ -913,61 +1047,39 @@ body {
 
     <div class="file-meta-tags">
       <span class="meta-tag highlight"><i class="fa-solid fa-hard-drive"></i> ${sizeFormatted}</span>
-      <span class="meta-tag"><i class="fa-solid fa-tag"></i> ${fileTypeLabel}</span>
-      <span class="meta-tag"><i class="fa-regular fa-clock"></i> Hết hạn: ${expiry}</span>
+      <span class="meta-tag"><i class="fa-regular fa-clock"></i> ${expiryText}</span>
     </div>
 
-    <a href="${downloadUrl}" class="download-cta-btn" download="${safeFilename}">
-      <i class="fa-solid fa-cloud-arrow-down"></i>
-      <span>Tải xuống tệp tin (${sizeFormatted})</span>
+    <a href="${downloadUrl}" class="reader-action btn-primary download-glass-btn" download="${safeFilename}">
+      <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>
+      <span>${isEn ? `Download File (${sizeFormatted})` : `Tải xuống tệp tin (${sizeFormatted})`}</span>
     </a>
-
-    <div class="secondary-actions">
-      <button type="button" class="secondary-btn" id="copyShareBtn">
-        <i class="fa-solid fa-link"></i>
-        <span>Sao chép liên kết</span>
-      </button>
-      <a href="${createUrl}" class="secondary-btn">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-        <span>Tải tệp khác</span>
-      </a>
-    </div>
   </div>
 </main>
 
 <script>
-const copyShareBtn = document.getElementById("copyShareBtn");
-
-async function copyPageLink() {
+const copyCodeBtn = document.getElementById("copyCodeBtn");
+const copyCodeLabel = document.getElementById("copyCodeLabel");
+let resetCodeTimer;
+copyCodeBtn?.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(window.location.href);
-    if (copyShareBtn) {
-      copyShareBtn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Đã sao chép link!</span>';
-      copyShareBtn.classList.add("copied");
-      setTimeout(() => {
-        copyShareBtn.innerHTML = '<i class="fa-solid fa-link"></i> <span>Sao chép liên kết</span>';
-        copyShareBtn.classList.remove("copied");
-      }, 2000);
-    }
+    await navigator.clipboard.writeText(${JSON.stringify(id)});
   } catch {
     const ta = document.createElement("textarea");
-    ta.value = window.location.href;
+    ta.value = ${JSON.stringify(id)};
     document.body.appendChild(ta);
     ta.select();
     document.execCommand("copy");
     document.body.removeChild(ta);
-    if (copyShareBtn) {
-      copyShareBtn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Đã sao chép link!</span>';
-      copyShareBtn.classList.add("copied");
-      setTimeout(() => {
-        copyShareBtn.innerHTML = '<i class="fa-solid fa-link"></i> <span>Sao chép liên kết</span>';
-        copyShareBtn.classList.remove("copied");
-      }, 2000);
-    }
   }
-}
-
-copyShareBtn?.addEventListener("click", copyPageLink);
+  clearTimeout(resetCodeTimer);
+  copyCodeBtn.classList.add("copied");
+  if (copyCodeLabel) copyCodeLabel.textContent = ${JSON.stringify((isEn ? "Copied " : "Đã chép ") + id)};
+  resetCodeTimer = setTimeout(() => {
+    copyCodeBtn.classList.remove("copied");
+    if (copyCodeLabel) copyCodeLabel.textContent = ${JSON.stringify(id)};
+  }, 1800);
+});
 </script>
 </body>
 </html>`;
@@ -1043,6 +1155,10 @@ export default {
     const url = new URL(request.url);
     const host = (request.headers.get("host") || url.hostname).split(":")[0].toLowerCase();
     const path = url.pathname;
+    // The note viewer also runs on the apex domains, before their upload redirects.
+    if (path === "/glass-rail.js" && (request.method === "GET" || request.method === "HEAD")) {
+      return env.ASSETS.fetch(request);
+    }
 
     // Phân tích mã rút gọn: hỗ trợ cả /a284 và /a284.png
     const isNotePath = ID_RE.test(path.slice(1));
@@ -1067,16 +1183,18 @@ export default {
 
     const isCnote = host === "cnote.site" || host.endsWith(".cnote.site");
     const siteBase = isCnote ? "https://cnote.site" : "https://mahira.top";
-    const uploadBase = isCnote ? "https://upload.cnote.site" : "https://upload.mahira.top";
+    const uploadBase = isCnote ? "https://cnote.site" : "https://upload.mahira.top";
+    const lang = detectLang(request);
 
-    if (host === "cnote.site" || host === "www.cnote.site") {
+    if ((host === "www.cnote.site" || host === "upload.cnote.site") && !isApiPath) {
       const cleanPath = path.toLowerCase().replace(/\/+$/, "");
-      if (cleanPath === "/url") return Response.redirect(`${uploadBase}/#url`, 301);
-      if (cleanPath === "/img") return Response.redirect(`${uploadBase}/#file`, 301);
-      if (cleanPath === "/txt") return Response.redirect(`${uploadBase}/#txt`, 301);
-      if (!isNotePath && !isShortUrlPath && !isApiPath) {
-        return Response.redirect(`${uploadBase}/#code`, 301);
-      }
+      if (cleanPath === "/img") return Response.redirect("https://cnote.site/file", 301);
+      return Response.redirect(`https://cnote.site${path}${url.search}`, 301);
+    }
+
+    if (host === "cnote.site") {
+      const cleanPath = path.toLowerCase().replace(/\/+$/, "");
+      if (cleanPath === "/img") return Response.redirect("https://cnote.site/file", 301);
     }
 
     if (host === "mahira.top" || host === "www.mahira.top") {
@@ -1448,17 +1566,17 @@ export default {
       const meta = await getMeta(env, id);
 
       if (!meta) {
-        return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", await getExpiredLink(env, id));
+        return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", await getExpiredLink(env, id), lang);
       }
       if (meta.expiresAt && Date.now() >= meta.expiresAt) {
         await deleteExpired(env, id, meta);
-        return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", meta);
+        return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", meta, lang);
       }
 
       // Xử lý loại URL rút gọn
       if (meta.kind === "url") {
         if (!meta.targetUrl) {
-          return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira");
+          return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", null, lang);
         }
         return Response.redirect(meta.targetUrl, 301);
       }
@@ -1467,7 +1585,7 @@ export default {
       if (meta.kind === "image") {
         const obj = await env.NOTES.get(meta.key);
         if (!obj) {
-          return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira");
+          return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", null, lang);
         }
 
         const headers = new Headers();
@@ -1480,7 +1598,7 @@ export default {
       if (meta.kind === "file") {
         const obj = await env.NOTES.get(meta.key);
         if (!obj) {
-          return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira");
+          return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", null, lang);
         }
 
         const isDirectDownload = url.searchParams.has("download") ||
@@ -1510,8 +1628,8 @@ export default {
 
         // Trả về trang giao diện xem & tải tệp tin
         const downloadUrl = `${siteBase}/${id}?download=1`;
-        return new Response(fileViewerHtml(id, meta, downloadUrl, `${uploadBase}/#file`, isCnote ? CNOTE_TITLE : "Mahira File"), {
-          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+        return new Response(fileViewerHtml(id, meta, downloadUrl, `${uploadBase}/file`, isCnote ? CNOTE_TITLE : "Mahira File", lang), {
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "vary": "Accept-Language, Cookie" }
         });
       }
     }
@@ -1520,18 +1638,18 @@ export default {
     if (isNotePath) {
       const id = path.slice(1);
       const meta = await getMeta(env, id);
-      if (!meta) return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", await getExpiredLink(env, id));
+      if (!meta) return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", await getExpiredLink(env, id), lang);
       if (meta.expiresAt && Date.now() >= meta.expiresAt) {
         await deleteExpired(env, id, meta);
-        return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", meta);
+        return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", meta, lang);
       }
       const object = await env.NOTES.get(meta.key);
-      if (!object) return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira");
+      if (!object) return linkErrorResponse(id, uploadBase, isCnote ? CNOTE_TITLE : "Mahira", null, lang);
       if (meta.kind === "text") {
         const text = await object.text();
-        const createUrl = `${uploadBase}/#txt`;
-        return new Response(viewerHtml(id, text, meta.expiresAt, createUrl, isCnote ? CNOTE_TITLE : "Context"), {
-          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+        const createUrl = `${uploadBase}/txt`;
+        return new Response(viewerHtml(id, text, meta.expiresAt, createUrl, isCnote ? CNOTE_TITLE : "Context", lang), {
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "vary": "Accept-Language, Cookie" }
         });
       }
       const headers = new Headers();
@@ -1540,7 +1658,35 @@ export default {
       return new Response(object.body, { headers });
     }
 
+    if (path === "/sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+      const origin = url.origin;
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${origin}/</loc><priority>1.0</priority></url>
+  <url><loc>${origin}/txt</loc><priority>0.9</priority></url>
+  <url><loc>${origin}/file</loc><priority>0.9</priority></url>
+  <url><loc>${origin}/url</loc><priority>0.9</priority></url>
+</urlset>`;
+      return new Response(xml, {
+        headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" }
+      });
+    }
+
+    if (path === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      const robots = `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${url.origin}/sitemap.xml\n`;
+      return new Response(robots, {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" }
+      });
+    }
+
+    const appRoute = normalizeAppRoute(path);
+    if (appRoute && (request.method === "GET" || request.method === "HEAD")) {
+      const indexReq = new Request(new URL("/", request.url), request);
+      const asset = await env.ASSETS.fetch(indexReq);
+      return applyRouteSeo(asset, request.url, isCnote, lang);
+    }
+
     const asset = await env.ASSETS.fetch(request);
-    return isCnote ? brandCnoteAsset(asset, request.url) : asset;
+    return isCnote ? brandCnoteAsset(asset, request.url, lang) : asset;
   }
 };

@@ -2,6 +2,14 @@
 <html lang="vi" data-theme="light">
 
 <head>
+  <script>
+    // Resolve the palette before the first stylesheet can paint.
+    try {
+      const theme = localStorage.getItem('context-theme');
+      if (['light', 'dark', 'dim'].includes(theme)) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="preload" href="/glass-rail.js" as="script">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Mahira URL – Rút gọn liên kết siêu tốc</title>
@@ -43,9 +51,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/glass-rail.css">
+  <script defer src="/glass-rail.js"></script>
 </head>
 
 <body>
+  <script>document.body.dataset.theme = document.documentElement.dataset.theme || 'light';</script>
   <!-- Ambient Atmospheric Glow (UI UX Pro Max Aurora & Liquid Glass) -->
   <div class="ambient-glow ambient-glow--1" aria-hidden="true"></div>
   <div class="ambient-glow ambient-glow--2" aria-hidden="true"></div>
@@ -62,7 +73,7 @@
     </svg>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-atomic="true"></div>
 
   <!-- Top Bar / 3-Mode Liquid Glass Switcher -->
   <header class="top-nav">
@@ -109,10 +120,6 @@
             </a>
           </li>
         </ul>
-        <div class="u040-me">
-          <i aria-hidden="true"></i>
-          <span>Mahira Services<small>mahira.top</small></span>
-        </div>
       </nav>
     </div>
     <div class="u040-backdrop" id="mahiraRailBackdrop" aria-hidden="true"></div>
@@ -125,7 +132,7 @@
         var hl = root.querySelector('.u040-hl');
         var mobTrigger = document.getElementById('mahiraRailMobTrigger');
         var backdrop = document.getElementById('mahiraRailBackdrop');
-
+        
         function place(it) {
           if (!it || !hl) return;
           hl.style.setProperty('--y', it.parentNode.offsetTop + 'px');
@@ -143,7 +150,7 @@
         }
 
         try {
-          if (window.innerWidth > 768 && localStorage.getItem('mahira_rail_wide') === '1') {
+          if (window.innerWidth > 768 && localStorage.getItem('mahira_rail_wide') !== '0') {
             setWide(true);
           }
         } catch(e) {}
@@ -231,18 +238,18 @@
         </svg>
       </label>
     </fieldset>
+    <script>
+      (() => {
+        const radio = document.querySelector('.switcher input[value="' + document.body.dataset.theme + '"]');
+        if (radio) radio.checked = true;
+      })();
+    </script>
   </header>
 
   <main class="hero">
     <div class="stack">
       <div class="intro">
-        <div class="intro-badge">
-          <span class="badge-dot" aria-hidden="true"></span>
-          <i class="fa-solid fa-link" aria-hidden="true"></i>
-          <span>Mahira URL Shortener</span>
-        </div>
         <h1 class="intro-title">Rút gọn liên kết siêu tốc</h1>
-        <p class="intro-subtitle">Dán liên kết dài vào ô dưới để tạo link ngắn dạng mahira.top/a284 trong một chạm.</p>
       </div>
 
       <!-- Khung Liquid Glass Card cho URL Shortener -->
@@ -254,21 +261,21 @@
             </div>
             <input type="url" id="urlInput" class="url-input" placeholder="Dán liên kết dài vào đây (https://...)"
               autocomplete="off" spellcheck="false" />
-            <button type="button" id="pasteUrlBtn" class="input-inline-btn" title="Dán từ Clipboard">
+            <button type="button" id="pasteUrlBtn" class="input-inline-btn glass-control" title="Dán từ Clipboard">
               <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
               <span>Dán</span>
             </button>
           </div>
 
           <div class="actions" style="justify-content: flex-end; gap: 12px; flex-wrap: wrap;">
-            <button type="button" id="createQrBtn" class="btn-secondary-glass" title="Tạo mã QR cho liên kết">
+            <button type="button" id="createQrBtn" class="btn-secondary-glass glass-control" title="Tạo mã QR cho liên kết">
               <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
               <span>Tạo mã QR</span>
             </button>
             <!-- Lucian UX/UI Prompt #001 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#001 -->
             <div class="ux u001" id="shortenBtnWrapper" data-state="idle">
               <div class="u001-mag">
-                <button class="u001-btn" type="button" id="shortenBtn" aria-label="Rút gọn Link">
+                <button class="u001-btn glass-control" type="button" id="shortenBtn" aria-label="Rút gọn Link">
                   <span class="u001-txt">
                     <span>Rút gọn Link</span>
                     <span class="btn-icon-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>

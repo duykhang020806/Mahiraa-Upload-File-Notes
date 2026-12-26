@@ -48,7 +48,7 @@ test("expired file returns 410 and still explains expiry after its content and m
     const html = await response.text();
     assert.ok(html.includes(expected));
     assert.ok(html.includes("Cnote.site nền tảng chia sẻ"));
-    assert.ok(html.includes('https://upload.cnote.site/#code'));
+    assert.ok(html.includes('https://cnote.site/'));
     assert.ok(!html.includes("private document content"));
   }
   assert.equal(await env.NOTES.get("meta/a123"), null);
